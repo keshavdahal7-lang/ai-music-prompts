@@ -3,753 +3,196 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Keshav's AI Music Prompt</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=VT323&display=swap" rel="stylesheet">
+<title>Keshav AI Music Prompt PRO</title>
+
 <style>
-  :root {
-    --matrix-green: #00ff41;
-    --matrix-dim: #003b00;
-    --matrix-mid: #00c032;
-    --matrix-dark: #001400;
-    --matrix-glow: rgba(0,255,65,0.3);
-    --matrix-glow2: rgba(0,255,65,0.08);
-    --black: #000a00;
-    --white-green: #ccffcc;
-  }
+:root {
+  --green:#00ff41;
+  --mid:#00c032;
+  --dim:#003b00;
+  --bg:#000a00;
+  --soft:#ccffcc;
+}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--green);
+  font-family: monospace;
+  margin:0;
+}
 
-  body {
-    background: var(--black);
-    color: var(--matrix-green);
-    font-family: 'Share Tech Mono', monospace;
-    overflow-x: hidden;
-    cursor: crosshair;
-  }
+.hero {
+  text-align:center;
+  padding:60px 20px;
+}
 
-  /* Matrix rain canvas */
-  #matrixCanvas {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    z-index: 0;
-    opacity: 0.13;
-    pointer-events: none;
-  }
+.hero h1 {
+  font-size:40px;
+}
 
-  .page-wrap {
-    position: relative;
-    z-index: 1;
-  }
+.controls {
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+  padding:20px;
+}
 
-  /* HERO */
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 2rem;
-    position: relative;
-  }
+select, button {
+  background:black;
+  color:var(--green);
+  border:1px solid var(--dim);
+  padding:8px;
+  cursor:pointer;
+}
 
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at center, rgba(0,255,65,0.06) 0%, transparent 70%);
-    pointer-events: none;
-  }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+  gap:10px;
+  padding:20px;
+}
 
-  .hero-eyebrow {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.35em;
-    color: var(--matrix-mid);
-    margin-bottom: 1.5rem;
-    animation: blink 2s step-end infinite;
-  }
+.card {
+  border:1px solid var(--dim);
+  padding:12px;
+  cursor:pointer;
+}
 
-  @keyframes blink { 50% { opacity: 0; } }
+.card:hover {
+  border-color:var(--green);
+}
 
-  .hero-title {
-    font-family: 'Orbitron', monospace;
-    font-size: clamp(2.2rem, 7vw, 5.5rem);
-    font-weight: 900;
-    line-height: 1.05;
-    text-shadow:
-      0 0 10px var(--matrix-green),
-      0 0 30px var(--matrix-green),
-      0 0 60px rgba(0,255,65,0.4);
-    letter-spacing: 0.04em;
-    margin-bottom: 0.4rem;
-  }
+.title {
+  color:var(--soft);
+  margin-bottom:6px;
+}
 
-  .hero-title span {
-    color: var(--white-green);
-    text-shadow:
-      0 0 10px #fff,
-      0 0 30px var(--matrix-green),
-      0 0 60px var(--matrix-green);
-  }
-
-  .hero-sub {
-    font-family: 'VT323', monospace;
-    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
-    color: var(--matrix-mid);
-    margin: 1.2rem 0 2.5rem;
-    letter-spacing: 0.15em;
-  }
-
-  .hero-stats {
-    display: flex;
-    gap: 2rem;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-bottom: 3rem;
-  }
-
-  .stat-box {
-    border: 1px solid var(--matrix-mid);
-    padding: 0.6rem 1.2rem;
-    background: var(--matrix-glow2);
-    text-align: center;
-  }
-
-  .stat-num {
-    font-family: 'Orbitron', monospace;
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--matrix-green);
-    text-shadow: 0 0 10px var(--matrix-green);
-  }
-
-  .stat-lbl {
-    font-size: 0.65rem;
-    letter-spacing: 0.2em;
-    color: var(--matrix-mid);
-    margin-top: 2px;
-  }
-
-  .scroll-cta {
-    font-size: 0.75rem;
-    letter-spacing: 0.3em;
-    color: var(--matrix-mid);
-    animation: pulse 2s ease-in-out infinite;
-  }
-
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
-
-  /* NAV TABS */
-  .genre-nav {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: rgba(0,10,0,0.95);
-    border-bottom: 1px solid var(--matrix-dim);
-    backdrop-filter: blur(10px);
-    padding: 0 1rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .genre-nav::-webkit-scrollbar { display: none; }
-
-  .genre-nav-inner {
-    display: flex;
-    gap: 0;
-    min-width: max-content;
-    margin: 0 auto;
-    max-width: 1400px;
-  }
-
-  .gnav-btn {
-    background: none;
-    border: none;
-    color: var(--matrix-dim);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.7rem;
-    letter-spacing: 0.15em;
-    padding: 1rem 1.2rem;
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    transition: all 0.2s;
-    white-space: nowrap;
-  }
-
-  .gnav-btn:hover, .gnav-btn.active {
-    color: var(--matrix-green);
-    border-bottom-color: var(--matrix-green);
-    text-shadow: 0 0 8px var(--matrix-green);
-    background: var(--matrix-glow2);
-  }
-
-  /* SECTIONS */
-  .section {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 4rem 1.5rem;
-    scroll-margin-top: 60px;
-  }
-
-  .section-header {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 2.5rem;
-  }
-
-  .section-icon {
-    font-size: 1.8rem;
-    line-height: 1;
-  }
-
-  .section-title {
-    font-family: 'Orbitron', monospace;
-    font-size: clamp(1rem, 2.5vw, 1.4rem);
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-shadow: 0 0 12px var(--matrix-green);
-  }
-
-  .section-count {
-    font-size: 0.65rem;
-    letter-spacing: 0.2em;
-    color: var(--matrix-mid);
-    margin-top: 3px;
-  }
-
-  .section-line {
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(to right, var(--matrix-dim), transparent);
-  }
-
-  /* PROMPT GRID */
-  .prompt-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 1px;
-    background: var(--matrix-dim);
-    border: 1px solid var(--matrix-dim);
-  }
-
-  .prompt-card {
-    background: var(--black);
-    padding: 1.25rem;
-    position: relative;
-    transition: all 0.2s;
-    cursor: pointer;
-    overflow: hidden;
-  }
-
-  .prompt-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--matrix-glow2);
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
-
-  .prompt-card:hover::before { opacity: 1; }
-
-  .prompt-card:hover {
-    box-shadow: inset 0 0 20px rgba(0,255,65,0.05);
-  }
-
-  .prompt-card:hover .card-num { color: var(--matrix-green); text-shadow: 0 0 8px var(--matrix-green); }
-
-  .card-num {
-    font-family: 'VT323', monospace;
-    font-size: 0.85rem;
-    color: var(--matrix-dim);
-    letter-spacing: 0.1em;
-    margin-bottom: 0.5rem;
-    transition: all 0.2s;
-  }
-
-  .card-title {
-    font-family: 'Orbitron', monospace;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--white-green);
-    letter-spacing: 0.08em;
-    margin-bottom: 0.8rem;
-    line-height: 1.4;
-  }
-
-  .card-prompt {
-    font-size: 0.72rem;
-    line-height: 1.75;
-    color: var(--matrix-mid);
-    letter-spacing: 0.02em;
-  }
-
-  .card-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 0.9rem;
-  }
-
-  .tag {
-    font-size: 0.6rem;
-    letter-spacing: 0.12em;
-    border: 1px solid var(--matrix-dim);
-    padding: 2px 7px;
-    color: var(--matrix-dim);
-    transition: all 0.2s;
-  }
-
-  .prompt-card:hover .tag {
-    border-color: rgba(0,255,65,0.25);
-    color: var(--matrix-mid);
-  }
-
-  .copy-btn {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    background: none;
-    border: 1px solid var(--matrix-dim);
-    color: var(--matrix-dim);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.6rem;
-    letter-spacing: 0.1em;
-    padding: 3px 8px;
-    cursor: pointer;
-    opacity: 0;
-    transition: all 0.2s;
-  }
-
-  .prompt-card:hover .copy-btn {
-    opacity: 1;
-    border-color: var(--matrix-mid);
-    color: var(--matrix-mid);
-  }
-
-  .copy-btn:hover {
-    background: var(--matrix-glow2) !important;
-    border-color: var(--matrix-green) !important;
-    color: var(--matrix-green) !important;
-    text-shadow: 0 0 6px var(--matrix-green);
-  }
-
-  .copy-btn.copied {
-    border-color: var(--matrix-green) !important;
-    color: var(--matrix-green) !important;
-    opacity: 1 !important;
-  }
-
-  /* DIVIDER */
-  .section-divider {
-    max-width: 1400px;
-    margin: 0 auto;
-    border: none;
-    border-top: 1px solid var(--matrix-dim);
-    padding: 0 1.5rem;
-  }
-
-  /* FOOTER */
-  footer {
-    text-align: center;
-    padding: 4rem 2rem;
-    font-size: 0.65rem;
-    letter-spacing: 0.25em;
-    color: var(--matrix-dim);
-    border-top: 1px solid var(--matrix-dim);
-    position: relative;
-  }
-
-  footer .footer-name {
-    font-family: 'Orbitron', monospace;
-    font-size: 0.85rem;
-    color: var(--matrix-mid);
-    margin-bottom: 0.5rem;
-    letter-spacing: 0.2em;
-  }
-
-  /* Scanline overlay */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      rgba(0,0,0,0.03) 2px,
-      rgba(0,0,0,0.03) 4px
-    );
-    pointer-events: none;
-    z-index: 9999;
-  }
-
-  /* Toast */
-  #toast {
-    position: fixed;
-    bottom: 2rem;
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: var(--matrix-dark);
-    border: 1px solid var(--matrix-green);
-    color: var(--matrix-green);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.15em;
-    padding: 0.6rem 1.5rem;
-    opacity: 0;
-    transition: all 0.3s;
-    z-index: 9999;
-    text-shadow: 0 0 8px var(--matrix-green);
-    pointer-events: none;
-  }
-
-  #toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  @media (max-width: 600px) {
-    .prompt-grid { grid-template-columns: 1fr; }
-    .hero-stats { gap: 1rem; }
-  }
+.prompt {
+  color:var(--mid);
+  font-size:13px;
+  white-space:pre-line;
+}
 </style>
 </head>
+
 <body>
 
-<canvas id="matrixCanvas"></canvas>
-<div id="toast">PROMPT COPIED TO CLIPBOARD</div>
+<div class="hero">
+<h1>AI MUSIC PROMPT PRO</h1>
+<p>Generate high quality music prompts instantly</p>
+</div>
 
-<div class="page-wrap">
+<div class="controls">
+<select id="genre"></select>
+<button onclick="renderBulk()">Generate Batch</button>
+<button onclick="generateOne()">Generate One</button>
+</div>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-eyebrow">> INITIALIZING KESHAV'S MUSIC MATRIX_</div>
-  <h1 class="hero-title">KESHAV'S<br><span>AI MUSIC</span><br>PROMPT</h1>
-  <p class="hero-sub">// THE ULTIMATE PROMPT LIBRARY FOR AI MUSIC GENERATION //</p>
-  <div class="hero-stats">
-    <div class="stat-box"><div class="stat-num">80+</div><div class="stat-lbl">PROMPTS</div></div>
-    <div class="stat-box"><div class="stat-num">8</div><div class="stat-lbl">GENRES</div></div>
-    <div class="stat-box"><div class="stat-num">0%</div><div class="stat-lbl">COPYRIGHT RISK</div></div>
-    <div class="stat-box"><div class="stat-num">∞</div><div class="stat-lbl">POSSIBILITIES</div></div>
-  </div>
-  <div class="scroll-cta">> SCROLL TO ENTER THE MATRIX ↓</div>
-</section>
-
-<!-- STICKY NAV -->
-<nav class="genre-nav" id="genreNav">
-  <div class="genre-nav-inner">
-    <button class="gnav-btn active" onclick="scrollTo('worship')">✝ WORSHIP</button>
-    <button class="gnav-btn" onclick="scrollTo('rock')">🎸 CLASSIC ROCK</button>
-    <button class="gnav-btn" onclick="scrollTo('pop')">🎤 POP</button>
-    <button class="gnav-btn" onclick="scrollTo('asian')">🎋 CLASSICAL ASIAN</button>
-    <button class="gnav-btn" onclick="scrollTo('jazz')">🎷 JAZZ</button>
-    <button class="gnav-btn" onclick="scrollTo('cinematic')">🎬 CINEMATIC</button>
-    <button class="gnav-btn" onclick="scrollTo('afrobeats')">🥁 AFROBEATS</button>
-    <button class="gnav-btn" onclick="scrollTo('lofi')">🌙 LO-FI</button>
-  </div>
-</nav>
-
-<!-- ═══════════════════════════════════════ -->
-<!-- WORSHIP -->
-<!-- ═══════════════════════════════════════ -->
-<section class="section" id="worship">
-  <div class="section-header">
-    <div class="section-icon">✝</div>
-    <div><div class="section-title">WORSHIP SONGS</div><div class="section-count">10 ORIGINAL PROMPTS // PRAISE THE LORD</div></div>
-    <div class="section-line"></div>
-  </div>
-  <div class="prompt-grid" id="grid-worship"></div>
-</section>
-<hr class="section-divider">
-
-<!-- CLASSIC ROCK -->
-<section class="section" id="rock">
-  <div class="section-header">
-    <div class="section-icon">🎸</div>
-    <div><div class="section-title">CLASSIC ROCK</div><div class="section-count">10 ORIGINAL PROMPTS // HIGH VOLTAGE ORIGINALS</div></div>
-    <div class="section-line"></div>
-  </div>
-  <div class="prompt-grid" id="grid-rock"></div>
-</section>
-<hr class="section-divider">
-
-<!-- POP -->
-<section class="section" id="pop">
-  <div class="section-header">
-    <div class="section-icon">🎤</div>
-    <div><div class="section-title">POP</div><div class="section-count">10 ORIGINAL PROMPTS // CHART-READY BANGERS</div></div>
-    <div class="section-line"></div>
-  </div>
-  <div class="prompt-grid" id="grid-pop"></div>
-</section>
-<hr class="section-divider">
-
-<!-- CLASSICAL ASIAN -->
-<section class="section" id="asian">
-  <div class="section-header">
-    <div class="section-icon">🎋</div>
-    <div><div class="section-title">CLASSICAL ASIAN MUSIC</div><div class="section-count">10 ORIGINAL PROMPTS // ANCIENT MEETS DIGITAL</div></div>
-    <div class="section-line"></div>
-  </div>
-  <div class="prompt-grid" id="grid-asian"></div>
-</section>
-<hr class="section-divider">
-
-<!-- JAZZ -->
-<section class="section" id="jazz">
-  <div class="section-header">
-    <div class="section-icon">🎷</div>
-    <div><div class="section-title">JAZZ & BLUES</div><div class="section-count">10 ORIGINAL PROMPTS // SOUL IN EVERY NOTE</div></div>
-    <div class="section-line"></div>
-  </div>
-  <div class="prompt-grid" id="grid-jazz"></div>
-</section>
-<hr class="section-divider">
-
-<!-- CINEMATIC -->
-<section class="section" id="cinematic">
-  <div class="section-header">
-    <div class="section-icon">🎬</div>
-    <div><div class="section-title">CINEMATIC / ORCHESTRAL</div><div class="section-count">10 ORIGINAL PROMPTS // EPIC SOUNDSCAPES</div></div>
-    <div class="section-line"></div>
-  </div>
-  <div class="prompt-grid" id="grid-cinematic"></div>
-</section>
-<hr class="section-divider">
-
-<!-- AFROBEATS -->
-<section class="section" id="afrobeats">
-  <div class="section-header">
-    <div class="section-icon">🥁</div>
-    <div><div class="section-title">AFROBEATS & WORLD</div><div class="section-count">10 ORIGINAL PROMPTS // GLOBAL RHYTHMS</div></div>
-    <div class="section-line"></div>
-  </div>
-  <div class="prompt-grid" id="grid-afrobeats"></div>
-</section>
-<hr class="section-divider">
-
-<!-- LO-FI -->
-<section class="section" id="lofi">
-  <div class="section-header">
-    <div class="section-icon">🌙</div>
-    <div><div class="section-title">LO-FI & AMBIENT</div><div class="section-count">10 ORIGINAL PROMPTS // CHILL FREQUENCIES</div></div>
-    <div class="section-line"></div>
-  </div>
-  <div class="prompt-grid" id="grid-lofi"></div>
-</section>
-
-<footer>
-  <div class="footer-name">KESHAV'S AI MUSIC PROMPT</div>
-  <div>// ALL PROMPTS ARE 100% ORIGINAL // ZERO COPYRIGHT RISK //</div>
-  <div style="margin-top:0.5rem;">BUILT FOR MUSICGPT & ALL AI MUSIC PLATFORMS</div>
-</footer>
-
-</div><!-- end page-wrap -->
+<div class="grid" id="grid"></div>
 
 <script>
-// ═══════════════════════════════════
-// MATRIX RAIN
-// ═══════════════════════════════════
-const canvas = document.getElementById('matrixCanvas');
-const ctx = canvas.getContext('2d');
-function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
-const chars = 'アイウエオカキクケコ01アβ∑∆ΩπΨ█▓▒░ABCDEFG0123456789@#$%';
-const fontSize = 13;
-let drops = [];
-function initDrops() {
-  drops = [];
-  const cols = Math.floor(canvas.width / fontSize);
-  for (let i = 0; i < cols; i++) drops.push(Math.floor(Math.random() * -50));
+const genres = [
+"Hip Hop","Trap","Drill","EDM","House","Techno","Dubstep",
+"Reggaeton","K-Pop","Latin Pop","Metal","Punk","Indie",
+"Folk","Country","Opera","Synthwave","Phonk","Ambient","Experimental"
+];
+
+const keys=["C","D","E","F","G","A","B"];
+const moods=["dark","uplifting","emotional","aggressive","dreamy","melancholic","energetic"];
+
+const structures=[
+"Intro, Verse, Pre-Chorus, Chorus, Bridge, Final Chorus",
+"Ambient intro, build-up, drop, breakdown, second drop, outro",
+"Verse, Chorus, Verse, Chorus, Instrumental, Final Chorus"
+];
+
+const instruments=[
+"piano, strings, pads",
+"synth bass, drum machine, arpeggiators",
+"electric guitar, bass, live drums",
+"808 bass, hi-hats, trap drums",
+"orchestral brass, choir, percussion"
+];
+
+const themes=[
+"success, ambition, dominance",
+"love, loss, emotional conflict",
+"late night thoughts and solitude",
+"energy, confidence, movement",
+"spiritual depth and reflection"
+];
+
+const grid=document.getElementById("grid");
+const genreSelect=document.getElementById("genre");
+
+genres.forEach(g=>{
+  let o=document.createElement("option");
+  o.value=g;
+  o.textContent=g;
+  genreSelect.appendChild(o);
+});
+
+function createPrompt(genre){
+  const bpm=60+Math.floor(Math.random()*120);
+  const key=keys[Math.floor(Math.random()*keys.length)];
+  const mood=moods[Math.floor(Math.random()*moods.length)];
+
+  return `Create a fully original ${genre} track.
+
+Tempo: ${bpm} BPM
+Key: ${key} major
+Mood: ${mood}
+
+Structure:
+${structures[Math.floor(Math.random()*structures.length)]}
+
+Instrumentation:
+${instruments[Math.floor(Math.random()*instruments.length)]}
+
+Theme:
+${themes[Math.floor(Math.random()*themes.length)]}
+
+Details:
+- Strong hook in first 10 seconds
+- Clear melody and rhythm separation
+- Modern mixing and mastering quality
+- Balanced frequency spectrum
+- Unique arrangement progression
+- Optimized for streaming and social media
+
+Output must be polished, engaging, and commercially viable.
+100 percent original composition.`;
 }
-initDrops();
-window.addEventListener('resize', initDrops);
-function drawMatrix() {
-  ctx.fillStyle = 'rgba(0,10,0,0.05)';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.font = fontSize + 'px Share Tech Mono';
-  for (let i = 0; i < drops.length; i++) {
-    const brightness = Math.random();
-    if (brightness > 0.95) ctx.fillStyle = '#ccffcc';
-    else if (brightness > 0.7) ctx.fillStyle = '#00ff41';
-    else ctx.fillStyle = '#00c032';
-    ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * fontSize, drops[i] * fontSize);
-    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-    drops[i]++;
+
+function renderBulk(){
+  grid.innerHTML="";
+  const genre=genreSelect.value;
+
+  for(let i=0;i<30;i++){
+    const p=createPrompt(genre);
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`<div class="title">${genre} ${i+1}</div><div class="prompt">${p}</div>`;
+    card.onclick=()=>navigator.clipboard.writeText(p);
+    grid.appendChild(card);
   }
 }
-setInterval(drawMatrix, 45);
 
-// ═══════════════════════════════════
-// PROMPT DATA
-// ═══════════════════════════════════
-const data = {
-  worship: [
-    { title: "Throne Room Anthem", prompt: "Original contemporary worship anthem in A major at 76 BPM. Opens with solo acoustic guitar and whispered synth pads. Builds through gospel choir, grand piano, and full string orchestra. Themes of God's majesty, surrendered devotion, and eternal grace. Triumphant final chorus with trumpet fanfare. Production: warm, radio-ready, cinematic. 100% original melody and lyrics.", tags: ["Gospel","Orchestral","Anthemic"] },
-    { title: "Everlasting Mercy", prompt: "Intimate worship ballad, female lead vocalist, key of G major, 68 BPM. Sparse piano intro, cello countermelody underneath. Lyrics declare God's unfailing mercy across generations. Bridge strips to a cappella choir declaring holiness. Swells into full orchestral outro. Mood arc: tender → overwhelming gratitude. Original melody only.", tags: ["Ballad","Cello","Intimate"] },
-    { title: "Hallelujah Rising", prompt: "High-energy gospel praise song, 96 BPM, key of Eb major. Full gospel choir with call-and-response verses. Driving Hammond organ, punchy brass section, syncopated drums. Themes of joyful celebration, resurrection power, and freedom in worship. Energetic bridge with spoken declaration. Radio-ready gospel production.", tags: ["Gospel","Hammond","Energetic"] },
-    { title: "Ancient Of Days", prompt: "Majestic worship epic, 58 BPM, key of D minor resolving to D major. Opens with solo cello. Gradually layers orchestral strings, French horns, tympani. Male baritone lead. Lyrics explore God's eternal nature, before creation, sovereign and unchanging. Cinematic swell into final key change. Choral climax. 5-minute arc.", tags: ["Cinematic","Orchestral","Epic"] },
-    { title: "Shekinah Glory", prompt: "Modern worship with Middle Eastern undertones, 80 BPM, key of F# minor. Oud instrument in intro. Electric guitar with reverb. Themes of God's tangible presence, sacred awe, the temple of the spirit. Synth pads swell behind choir. Ethereal, worshipful, atmospheric. Bridge: silence then explosive choir entrance.", tags: ["Middle Eastern","Atmospheric","Oud"] },
-    { title: "Faithful Fortress", prompt: "Rock-influenced worship anthem, 88 BPM, key of B major. Electric guitar power chords, energetic drumkit, driving bass. Male lead with powerful tenor range. Themes of God as protector, stronghold, unshakeable anchor. Congregation-style chorus meant to be sung collectively. Anthemic and bold, not delicate.", tags: ["Rock Worship","Electric","Bold"] },
-    { title: "Lamb of Endless Love", prompt: "Soft acoustic worship song, 64 BPM, key of C major. Fingerpicked acoustic guitar, soft piano, and gentle cajon. Female soprano. Themes of the cross, sacrifice, undeserved grace, and love that endures. Simple, pure, deeply emotional. Minimal production. Outro: solo voice and single piano note repeated.", tags: ["Acoustic","Soft","Cross"] },
-    { title: "Spirit Rain", prompt: "Contemporary worship with ambient electronic elements, 74 BPM, key of A minor. Synth arpeggios, light electronic percussion, warm piano. Themes of the Holy Spirit moving, renewal, fresh anointing, spiritual hunger. Dreamy production with reverb-heavy vocals. Builds from sparse to rich layered texture. Ethereal and modern.", tags: ["Ambient","Electronic","Holy Spirit"] },
-    { title: "Great Is His Name", prompt: "Congregational praise anthem, 92 BPM, key of G major. Upbeat, joyful, community worship feel. Piano, acoustic guitar, bass, full drumkit, hand percussion. Themes of declaring God's greatness, His wonders in creation, corporate praise. Repeat-friendly chorus. Bright, celebratory, uplifting. Full gospel choir on final chorus.", tags: ["Congregational","Joyful","Upbeat"] },
-    { title: "Heaven's Invitation", prompt: "Prophetic worship ballad, 56 BPM, key of E major. Solo piano opening with long reverb. Orchestral strings enter at verse 2. Themes of eternity, heaven's reality, longing for God's presence, standing before the throne. Builds to massive orchestral climax then decrescendos to silence. Cinematic worship. Deeply emotional arc.", tags: ["Prophetic","Cinematic","Eternity"] }
-  ],
-  rock: [
-    { title: "Voltage Highway", prompt: "Original classic rock track, 128 BPM, key of E major. Dual electric guitar riff-driven intro. Driving rhythm section with thunderous kick drum. Gritty male vocalist. Song about freedom, open roads, and the thrill of living on the edge. Blues-influenced guitar solo at the bridge. Marshall amp tone. Raw, live-sounding production.", tags: ["Blues Rock","Guitar Solo","Riff-driven"] },
-    { title: "Steel & Thunder", prompt: "Hard rock anthem, 142 BPM, key of A minor. Heavy guitar power chords with palm muting. Aggressive drumming with double kick pattern. Rebellious lyrics about fighting the system and standing your ground. Screaming guitar solo. Layered backing vocals on chorus. Late-70s analog production feel.", tags: ["Hard Rock","Power Chords","Rebellious"] },
-    { title: "Mountain Echo", prompt: "Southern rock ballad, 76 BPM, key of D major. Slide guitar melody over acoustic rhythm. Country-tinged storytelling lyrics about heartland America, working-class life, and finding beauty in simplicity. Harmonica break. Warm, dusty production. Hammond organ underneath chorus. Soulful and honest.", tags: ["Southern Rock","Slide Guitar","Harmonica"] },
-    { title: "Psychedelic Storm", prompt: "Psychedelic rock track, 104 BPM, key of C minor. Fuzz guitar with wah-wah pedal. Swirling organ. Lyrics about expanded consciousness and cosmic wonder. Extended improvisational section mid-song. Stereo panning effects. Vintage 60s-style production with tape saturation. Trippy, hypnotic groove.", tags: ["Psychedelic","Fuzz Guitar","Vintage"] },
-    { title: "Chrome & Leather", prompt: "Arena rock anthem, 132 BPM, key of G major. Massive guitar riff with full stadium drums. Anthemic chorus built for crowd participation. Themes of ambition, glory, and rock-and-roll identity. Power ballad pre-chorus that drops into explosive chorus. Synthesizer layer under guitars. Big reverb on drums.", tags: ["Arena Rock","Anthemic","Stadium"] },
-    { title: "Desert Riff", prompt: "Stoner rock / desert rock instrumental, 88 BPM, key of B minor. Heavy downtuned guitar riff. Slow, hypnotic groove. Pounding bass. Winding, meditative guitar lead. No vocals — pure instrumental atmosphere. Reverb-heavy, fuzzy, sun-baked sound. Sand and heat in every note. Builds to feedback climax.", tags: ["Stoner Rock","Instrumental","Fuzz"] },
-    { title: "Neon Rebellion", prompt: "Glam rock track, 118 BPM, key of F# major. Flamboyant guitar riff. Theatrical vocals with wide vibrato. Glittery, flamboyant aesthetic in the instrumentation. Themes of self-expression, individuality, and the stage as a sacred space. Piano solo mid-song. Big harmonized backing vocals. Glitzy 70s production.", tags: ["Glam Rock","Theatrical","70s"] },
-    { title: "Rust & Revival", prompt: "Blues rock song, 96 BPM, key of A major. 12-bar blues progression. Expressive lead guitar that cries and sings. Raspy male vocal. Lyrics about loss, redemption, and coming back stronger. Call-and-response between guitar and vocal. Hammond organ on chorus. Authentic bar-room blues-rock feel.", tags: ["Blues Rock","12-bar","Hammond"] },
-    { title: "Midnight Machine", prompt: "Progressive rock track, 7/8 time signature, key of D minor. Complex interlocking guitar and bass lines. Dramatic time signature changes between verse (7/8) and chorus (4/4). Themes of technology, man vs machine, and the industrial age. Moog synthesizer solo. Virtuosic, technical, intellectually ambitious.", tags: ["Prog Rock","7/8 Time","Moog"] },
-    { title: "Last Train Burning", prompt: "Roots rock song, 110 BPM, key of E major. Jangly rhythm guitar. Harmonica riff as the motif. Dusty, American storytelling lyrics about a man leaving everything behind on a final train ride. Pedal steel guitar in the bridge. Rootsy, authentic, no production polish — raw and real.", tags: ["Roots Rock","Pedal Steel","Storytelling"] }
-  ],
-  pop: [
-    { title: "Golden Static", prompt: "Upbeat synth-pop song, 118 BPM, key of C major. Catchy four-on-the-floor beat. Bright synthesizer hook. Breathy female vocal with layered harmonies. Lyrics about the electric feeling of a new connection, hope, and possibility. Pre-chorus builds tension with rising synth arpeggios. Chorus drops with punchy bass and euphoric synth lead.", tags: ["Synth-pop","Euphoric","Female Vocal"] },
-    { title: "Late Night Confession", prompt: "Indie pop ballad, 78 BPM, key of G minor. Acoustic guitar with finger-picked pattern. Warm male vocal. Song about the vulnerability of admitting you still care about someone. Piano joins at chorus. Emotional bridge with string quartet. Raw, honest, conversational lyrics. Minimal production, intimacy is the goal.", tags: ["Indie Pop","Ballad","Acoustic"] },
-    { title: "Electric Avenue Heart", prompt: "Dance-pop track, 124 BPM, key of F major. Disco-influenced bass line. Four-on-the-floor kick drum. Funky guitar chops on the offbeat. Bubbly, confident female vocal. Lyrics about dancing your heartbreak away and rediscovering yourself on the dancefloor. Bridge has a breakdown with spoken word. Glittering, joyful production.", tags: ["Dance-pop","Disco","Funky"] },
-    { title: "Neon Heartbeat", prompt: "Retro-wave pop song, 100 BPM, key of A minor. 80s-style synthesizer textures. Gated reverb snare drum. Nostalgic, cinematic production. Lyrics about memory, longing, and an unreachable past. Vocoder harmony layer in chorus. Arpeggiated synth through the verses. Melancholic but danceable. Dreamy and wistful.", tags: ["Retrowave","80s","Nostalgic"] },
-    { title: "Wildflower Summer", prompt: "Upbeat feel-good pop song, 106 BPM, key of D major. Acoustic guitar strumming, ukulele layer, clapping percussion. Bright, cheerful female vocal with group harmonies on chorus. Lyrics about carefree summers, youth, and living in the moment. Whistling hook in the outro. Sun-drenched, warm, joyful. Radio-friendly and instantly memorable.", tags: ["Feel-good","Acoustic","Summer"] },
-    { title: "Signal & Noise", prompt: "Electropop song with dark undertones, 112 BPM, key of E minor. Distorted synth bass. Icy, detached female vocal. Lyrics about emotional numbness, social media overload, and searching for something real. Drop-style chorus with industrial synth texture. Minimalist verses. Contrasting warm bridge. Stylish, moody, contemporary.", tags: ["Electropop","Dark","Contemporary"] },
-    { title: "Butterscotch Daydream", prompt: "Neo-soul pop track, 88 BPM, key of Bb major. Warm Rhodes electric piano. Soulful female vocal with Gospel inflections. Soft brushed drums and walking bass. Lyrics about peace, self-love, and healing after a difficult chapter. Saxophone solo in the bridge. Lush, smooth, comforting production. Between R&B and singer-songwriter.", tags: ["Neo-soul","Rhodes","Saxophone"] },
-    { title: "Paper Planes & Promises", prompt: "Coming-of-age pop ballad, 72 BPM, key of C major. Solo piano intro. Teen to young adult emotional narrative — leaving home, growing up, holding onto dreams. Chorus builds with full band, strings, and layered backing vocals. Key change in final chorus for emotional lift. Cinematic, stadium-sized emotional impact.", tags: ["Ballad","Coming-of-age","Cinematic"] },
-    { title: "Midnight Vitamin", prompt: "Late-night pop / alternative pop track, 95 BPM, key of F# minor. Muted guitar groove. Understated male vocal delivery. Lyrics about insomnia, overthinking, and finding unexpected peace at 3am. Sparse production in verses. Chorus opens up with warm synth chords and harmonies. Introspective and relatable.", tags: ["Alt-pop","Late Night","Introspective"] },
-    { title: "Gravity Kiss", prompt: "Dreamy pop song, 84 BPM, key of B major. Lush reverb-drenched guitars. Ethereal female vocal with heavy reverb and delay. Lyrics about falling in love as a kind of physics — helpless, natural, inevitable. Swirling synth textures. Chorus has a weightless, floating quality. Shoegaze-influenced pop production. Beautiful and hazy.", tags: ["Dream Pop","Shoegaze","Ethereal"] }
-  ],
-  asian: [
-    { title: "Bamboo Wind Meditation", prompt: "Original classical Chinese instrumental piece. Shakuhachi bamboo flute melody over plucked guzheng. Slow and meditative, 52 BPM. 5-note pentatonic scale, D pentatonic. Themes of stillness, nature, and inner peace. Light bamboo percussion. Long, breathing phrases. Reverb simulating mountain cave acoustic. Zen and deeply calming.", tags: ["Chinese","Guzheng","Meditative"] },
-    { title: "Sakura Storm", prompt: "Original Japanese classical composition with dramatic contrast. Opens with koto (13-string zither) delicate solo motif in D minor pentatonic. Builds to ensemble with taiko drums, shamisen, and shakuhachi. Themes of cherry blossom season — beauty and transience. Dramatic taiko climax then silence. Then soft koto reprise. 4-minute arc.", tags: ["Japanese","Koto","Taiko"] },
-    { title: "Silk Road Caravan", prompt: "Central Asian classical instrumental, 88 BPM. Dutar lute and sato bowed string instrument. Uzbek/Tajik modal scale (Shur mode). Themes of ancient trade routes, vast desert landscapes, and wandering merchants. Hand drum doira rhythm. Improvised melodic passages between instruments. Dusty, ancient, hypnotic feel.", tags: ["Central Asian","Dutar","Silk Road"] },
-    { title: "Korean Court Ceremony", prompt: "Original Korean classical court music (Jeongganbo-inspired). Haegeum bowed fiddle leads. Gayageum plucked zither harmonizes. Slow, ceremonial tempo, 40 BPM. Refined, aristocratic, deeply formal aesthetic. Themes of honor, ancient ritual, and royal dignity. Janggu hourglass drum provides subtle rhythm. No Western instruments.", tags: ["Korean","Haegeum","Ceremonial"] },
-    { title: "Indian Monsoon Raga", prompt: "Original raga composition in the Bhairav morning raga scale. Sitar improvisation (alap) opens freely with no fixed tempo. Tabla drum joins at the gat section, 72 BPM. Tanpura drone throughout. Themes of the monsoon season, sacred morning ritual, and spiritual longing. Deeply classical Hindustani structure. Emotionally yearning and vast.", tags: ["Indian","Sitar","Raga"] },
-    { title: "Tibetan Bowl Journey", prompt: "Original Tibetan ceremonial soundscape. Crystal and bronze singing bowls layered in overtone frequencies. Monk chanting in low bass register (Om mantra variations). Slow, trance-inducing, deeply resonant. Themes of meditation, consciousness, and liberation. No melodic structure — pure frequency and vibration. Healing and transcendent.", tags: ["Tibetan","Singing Bowls","Meditation"] },
-    { title: "Vietnamese River Song", prompt: "Original Vietnamese classical music. Dan bau monochord instrument leads with its signature bending tone. Dan tranh 16-string zither provides harmonic support. Pentatonic Nam Ai scale (melancholic mode). Themes of the Mekong River, longing, and homeland. Slow and deeply expressive. Subtle wooden flute countermelody.", tags: ["Vietnamese","Dan Bau","Pentatonic"] },
-    { title: "Gamelan Temple Dance", prompt: "Original Balinese gamelan composition. Interlocking bronze metallophone melodies (gangsa and jublag). Gong ageng marks phrase endings. Complex polyrhythmic patterns at 112 BPM. Themes of temple ceremony, sacred dance, and offerings to the gods. Bright, percussive, hypnotic repetition. No Western harmony — pure Pelog scale tuning.", tags: ["Balinese","Gamelan","Polyrhythmic"] },
-    { title: "Persian Garden Nocturne", prompt: "Original Persian classical piece. Tar lute melody in Shur mode (similar to Phrygian). Santur hammered dulcimer provides ornamental runs. Tombak goblet drum at 60 BPM. Themes of a moonlit Persian garden, rose and nightingale poetry, romantic longing. Deeply ornamented vocal-style melodic lines. Luxurious and poetic.", tags: ["Persian","Tar","Shur Mode"] },
-    { title: "Mongolian Steppe Wind", prompt: "Original Mongolian classical composition. Morin khuur (horsehead fiddle) melody evoking the open steppe. Throat singing (khoomei) overtone vocal layer. Slow, expansive, 48 BPM. Themes of vast grasslands, nomadic life, ancestral spirits, and the horse as sacred companion. Raw, ancient, emotionally profound. Wind sound design underneath.", tags: ["Mongolian","Throat Singing","Morin Khuur"] }
-  ],
-  jazz: [
-    { title: "Midnight Crossroads Blues", prompt: "Original slow blues in B minor, 52 BPM. Mournful guitar playing 12-bar blues. Husky male vocal narrating a crossroads moment of life. Hammond B3 organ wails underneath. Upright bass walking slowly. Brushed snare. Bends and vibrato-drenched guitar phrasing. Authentic Delta-to-Chicago blues lineage. Deeply emotional.", tags: ["Blues","Delta","Hammond B3"] },
-    { title: "Smoke & Satin", prompt: "Late-night jazz ballad, 44 BPM, key of Eb major. Brushed drums. Upright bass sustaining long notes. Muted trumpet lead with warm tone. Rhodes piano comping behind. Female vocalist on second chorus — breathy, intimate. Lyrics about fading love and 2am loneliness in a jazz club. Sophisticated and melancholic.", tags: ["Jazz Ballad","Trumpet","Late Night"] },
-    { title: "Bebop Alleycat", prompt: "Up-tempo bebop jazz instrumental, 220 BPM, key of F major. Alto saxophone blazing through complex chord changes. Acoustic piano comping with bebop voicings. Fast walking bass. Wire brush then sticks on drum kit. Complex, virtuosic improvisation. Charlie Parker-era harmonic vocabulary but 100% original melody and changes. Technical and thrilling.", tags: ["Bebop","Alto Sax","Virtuosic"] },
-    { title: "Cool Water Blue", prompt: "Cool jazz instrumental, 88 BPM, key of D major. Relaxed, understated trumpet. Sparse piano comping with lots of space. Bossa nova-influenced drum pattern (brushes only). Themes of West Coast cool — detached, refined, intellectual. Miles Davis Kind of Blue era aesthetic but wholly original composition. Minimal and spacious.", tags: ["Cool Jazz","Trumpet","Minimal"] },
-    { title: "Tango de Corazon", prompt: "Jazz tango fusion, 108 BPM, key of A minor. Bandoneón accordion lead (or close emulation). Staccato piano chords on the 2 and 4. String quartet underneath. Passionate, dramatic, sensual. Themes of desire and tension between two dancers. Extended jazz piano solo over tango rhythm. Sophisticated and theatrical.", tags: ["Jazz Tango","Bandoneón","Fusion"] },
-    { title: "Gospel Corner", prompt: "Gospel jazz track, 96 BPM, key of Bb major. Hammond organ vamps on gospel chord progressions. Tenor saxophone melody that preaches. Call and response between sax and organ. Drummer swings hard. Bass locks in with organ pedal. Themes of joyful praise through jazz language. Funky, sacred, soulful.", tags: ["Gospel Jazz","Hammond","Soulful"] },
-    { title: "Abstract City Night", prompt: "Free jazz / avant-garde jazz composition. No fixed tempo or meter — fluctuating freely. Piano plays extended techniques (plucked strings, palm clusters). Tenor saxophone explores atonal phrases. Bass bowing and plucking interchangeably. Themes of urban alienation, noise, and finding beauty in chaos. Challenging, modern, deeply expressive.", tags: ["Free Jazz","Avant-garde","Atonal"] },
-    { title: "Bossa Lunar", prompt: "Bossa nova jazz track, 120 BPM, key of F# major. Nylon string guitar with classic bossa nova rhythmic pattern. Soft male vocal in Portuguese-influenced phrasing (but original language). Flute countermelody. Vibraphone accents. Themes of an evening on a Rio rooftop, ocean breeze, romantic simplicity. Elegant and warm.", tags: ["Bossa Nova","Nylon Guitar","Vibraphone"] },
-    { title: "Swing Cathedral", prompt: "Big band swing jazz, 176 BPM, key of G major. Full 16-piece big band arrangement. Brass section punches. Saxophone soli sections. Swinging rhythm section (acoustic bass and live kit). Extended improvised tenor saxophone solo over changes. Themes of joy, movement, and the dancefloor. Jubilant and grand.", tags: ["Big Band","Swing","Brass"] },
-    { title: "Fusion Sunrise", prompt: "Jazz fusion instrumental, 132 BPM, key of E minor. Electric guitar with chorus pedal plays the head. Fender Rhodes piano. Electric bass with slap technique. Complex polyrhythmic drumming. Themes of modern city life at sunrise — movement, energy, optimism. Herbie Hancock era aesthetic, 100% original composition. Electric and cerebral.", tags: ["Jazz Fusion","Electric","Polyrhythm"] }
-  ],
-  cinematic: [
-    { title: "The Last Horizon", prompt: "Epic cinematic orchestral piece, 58 BPM, key of D major. Opens with solo French horn over quiet strings. Builds over 6 minutes to massive full orchestral climax with choir, tympani, and brass. Themes of a hero at journey's end, sacrifice, and hard-won victory. Emotional, sweeping, tear-inducing. Hans Zimmer-era palette but 100% original.", tags: ["Epic","Orchestral","Hero"] },
-    { title: "Shadow Protocol", prompt: "Dark cinematic action score, 140 BPM, key of C minor. Aggressive low brass stabs. Driving hybrid percussion (live drums + electronic). Distorted cello ostinato. Themes of espionage, high-stakes pursuit, and moral ambiguity. Sudden dynamic drops from intense to eerie silence. Tense, relentless, modern action aesthetic.", tags: ["Action","Dark","Hybrid"] },
-    { title: "First Snowfall", prompt: "Tender, minimalist cinematic piece, 52 BPM, key of A major. Solo piano with delicate, sparse notes — lots of space. Soft string pad enters at the 1-minute mark. Themes of quiet wonder, childhood, and the peaceful beauty of winter. No drums. Gentle, intimate, almost fragile. Slow melodic development.", tags: ["Minimalist","Piano","Winter"] },
-    { title: "Ruins of the Ancient", prompt: "Adventurous cinematic orchestral piece, 92 BPM, key of E minor. Taiko drums and ethnic percussion drive the rhythm. Strings carry a sweeping melodic line. Themes of archaeological discovery, ancient civilizations, and wonder at the past. Adventurous, Indiana Jones-esque energy but 100% original. Brass fanfares punctuate key moments.", tags: ["Adventure","Taiko","Ancient"] },
-    { title: "Neural Ghost", prompt: "Sci-fi cinematic score, 76 BPM, key of F# minor. Ethereal synth textures. Processed violin. Sparse, glitchy electronic percussion. Themes of artificial intelligence, consciousness, and the uncanny valley. Eerie, futuristic, uncomfortable. Moments of unexpected beauty between tension. Blade Runner-era atmosphere but wholly original.", tags: ["Sci-fi","Synth","Futuristic"] },
-    { title: "Homecoming Waltz", prompt: "Emotional cinematic waltz, 3/4 time, 80 BPM, key of G major. String quartet leads the waltz theme. Piano joins at the B section. Themes of reunion, returning home after long absence, and bittersweet joy. Nostalgic and warm. Builds to a full orchestral swell then resolves to solo violin and piano. Deeply moving.", tags: ["Waltz","Strings","Nostalgic"] },
-    { title: "Quantum Storm", prompt: "Intense cinematic hybrid track, 160 BPM, key of B minor. Massive hybrid percussion — 808 kicks, orchestral hits, distorted brass. Throbbing synth bass. Designed for climactic scene of a blockbuster film. No vocals. Pure sonic impact. Builds to a wall of sound at the 2-minute mark then cuts to silence.", tags: ["Hybrid","Blockbuster","Impact"] },
-    { title: "The Weeping Garden", prompt: "Cinematic tragedy piece, 44 BPM, key of D minor. Solo oboe melody over sustained cello. Rain and nature ambience underneath. Themes of grief, loss, and the garden as a place of mourning. Slow, unhurried, profoundly sad. No drums. Pure acoustic orchestral sorrow. Heartbreaking and intimate.", tags: ["Tragedy","Oboe","Grief"] },
-    { title: "Discovery Protocol", prompt: "Uplifting sci-fi cinematic score, 104 BPM, key of C major. Warm synthesizer melodies. Ascending string motif. Themes of space exploration, first contact, and the wonder of the cosmos. Hopeful, open, expansive. No aggression — pure awe and optimism. Light percussion. Choir enters at climax singing wordlessly (ooh, ah).", tags: ["Sci-fi","Uplifting","Space"] },
-    { title: "The Long Walk Home", prompt: "Western cinematic piece, 62 BPM, key of E major. Acoustic guitar fingerpicking. Lonely harmonica melody. Dry, dusty production. Themes of solitude, long journeys across deserts, and the quiet dignity of a wanderer. Subtle string swells at the chorus. Sparse drumkit — just kick and brush. Ennio Morricone era aesthetic, 100% original.", tags: ["Western","Guitar","Harmonica"] }
-  ],
-  afrobeats: [
-    { title: "Lagos Sunrise", prompt: "Original Afrobeats track, 98 BPM, key of F major. Talking drum and congas form the rhythmic base. Kora (West African harp-lute) melodic hook. Electric guitar offbeat chops. Warm bass. Male vocal in a West African-influenced style. Lyrics celebrating life, gratitude, and community. Joyful, earthy, and deeply rhythmic.", tags: ["Afrobeats","Kora","West African"] },
-    { title: "Amapiano Soul", prompt: "South African amapiano track, 112 BPM, key of G minor. Deep log drum bass (deeply tuned 808). Piano piano riff — melodic and hypnotic. Percussive piano stabs. Whistles. Female vocal hook. Themes of Johannesburg nightlife, unity, and celebratory spirit. Sophisticated, groovy, unmistakably South African.", tags: ["Amapiano","South African","Groovy"] },
-    { title: "Desert Caravane", prompt: "North African / Gnawa-influenced world music track, 84 BPM, key of D minor. Sintir bass lute (Gnawa instrument) as the foundation. Krakeb metal castanets clicking rhythmically. Male trance-vocal chant. Themes of Moroccan spiritual ceremony, healing rituals, and ancestral connection. Hypnotic, repetitive, deeply rooted.", tags: ["Gnawa","Moroccan","Trance"] },
-    { title: "Carnival Rio", prompt: "Brazilian samba-influenced world beat track, 130 BPM, key of A major. Surdo and tamborim percussion. Cavaquinho guitar strumming the samba rhythm. Pandeiro (tambourine) fills. Energetic male and female call-and-response vocals. Themes of carnival celebration, street dancing, community joy. Explosive, colorful, irresistibly rhythmic.", tags: ["Samba","Brazilian","Carnival"] },
-    { title: "Ethiopian Night Sky", prompt: "Ethiopian jazz and world music fusion, 72 BPM, Anchihoye scale (Ethiopian pentatonic). Masinko single-string fiddle melody. Krar lyre harmonic layer. Kebero drum rhythm. Male vocal in Amharic-flavored melodic style. Themes of ancient Ethiopian civilization, stargazing, and spiritual wonder. Mysterious, beautiful, and culturally deep.", tags: ["Ethiopian","Masinko","Jazz Fusion"] },
-    { title: "Cumbia Cosmica", prompt: "Colombian cumbia-influenced world track, 118 BPM, key of D major. Gaita flute melody. Caja drum rhythm. Maracas. Accordion joins at the chorus. Themes of Pacific coastal Colombia, fishermen, ocean, and fiesta. Joyful, earthy, dance-oriented. Simple and irresistible. Latin groove with indigenous roots.", tags: ["Cumbia","Colombian","Latin"] },
-    { title: "Afro Highlife Gold", prompt: "West African highlife track, 104 BPM, key of Bb major. Joyful guitar picking pattern (highlife style). Brass section (trumpet and trombone). Electric bass. Call-and-response vocals. Themes of celebration, prosperity, love, and social harmony. Ghana and Nigeria highlife golden era aesthetic but entirely original music and lyrics.", tags: ["Highlife","West African","Brass"] },
-    { title: "Sufi Spin", prompt: "Sufi world music track, 108 BPM, key of G minor. Ney flute as the lead melodic voice. Darbuka goblet drum provides rhythm. Oud lute harmonic layer. Male voice chanting devotional themes — love, divine longing, spiritual dissolution. Inspired by the whirling dervish tradition. Hypnotic, circular, transcendent.", tags: ["Sufi","Ney Flute","Darbuka"] },
-    { title: "Afrobeat Resistance", prompt: "Political Afrobeat track, 96 BPM, key of E minor. Fela Kuti-era horn section (saxophones, trumpets). Tight rhythm section — bass, drums, congas, shekere. Call-and-response vocal with choir. Themes of justice, dignity, freedom, and community resistance — all original, political but universal. Funky, fierce, conscious.", tags: ["Afrobeat","Horn Section","Political"] },
-    { title: "Baile Funk Universe", prompt: "Brazilian baile funk / funk carioca track, 130 BPM, key of F# minor. Distorted 808 bass. Hard-hitting electronic percussion. MC vocal cadence over the beat. Themes of favela resilience, identity, and joy. Aggressive production that is raw and immediate. Distinctly Brazilian rhythm patterns. Dance-floor energy.", tags: ["Funk Carioca","Brazilian","808"] }
-  ],
-  lofi: [
-    { title: "3am Study Hall", prompt: "Lo-fi hip hop beat, 75 BPM, key of C major. Warm vinyl crackle. Jazz-sampled piano loop (played fresh, not sampled). Laid-back boom bap drum pattern. Sub bass. Rain ambience. Themes of late-night studying, focus, and quiet determination. No vocals. Comfortable, warm, and deeply unobtrusive.", tags: ["Lo-fi","Study","Vinyl"] },
-    { title: "Cassette Summer", prompt: "Lo-fi indie pop instrumental, 84 BPM, key of G major. Slightly out-of-tune acoustic guitar riff. Cassette tape hiss and wow/flutter effect. Muted electric bass. Nostalgic keyboard melody. Themes of lazy summer afternoons, faded photographs, and forgotten friends. Washed out, warm-toned, hazy and beautiful.", tags: ["Lo-fi","Cassette","Nostalgic"] },
-    { title: "Apartment Rain", prompt: "Ambient lo-fi track, 60 BPM, key of D minor. Field recording of heavy rain on window. Slow jazz chord piano. Upright bass notes spaced far apart. Sparse brushed hi-hat. Themes of solitude, comfort, and watching the city from inside during a storm. Profoundly still. No melodic development — pure mood.", tags: ["Ambient","Rain","Solitude"] },
-    { title: "Rooftop Sunrise", prompt: "Lo-fi chillhop track, 88 BPM, key of F major. Bright morning energy despite lo-fi aesthetic. Rhodes piano chord progressions. Latin-influenced percussion loop. Soft bass. Bird sounds in the background. Themes of watching the city wake up from a rooftop. Optimistic and calm simultaneously.", tags: ["Chillhop","Rhodes","Morning"] },
-    { title: "Neon Fog", prompt: "Lo-fi electronic ambient piece, 68 BPM, key of A minor. Glitchy synth pads. Stuttering electronic percussion (heavily processed). Sub bass hum. City ambience (distant traffic, voices). Themes of city life at night seen through rain-soaked neon signs. Cyberpunk-lite atmosphere. Melancholic and beautiful.", tags: ["Lo-fi Electronic","Cyberpunk","Glitch"] },
-    { title: "Tatami Afternoon", prompt: "Japanese lo-fi / city pop-influenced track, 80 BPM, key of Eb major. Nylon string guitar. Marimba melody. Soft, warm drum pattern. Koto note accents. Themes of a peaceful Japanese afternoon indoors — tatami mat, green tea, soft light through paper screens. Zen, clean, and deeply comforting.", tags: ["Japanese","City Pop","Marimba"] },
-    { title: "Coffee & Cosmos", prompt: "Lo-fi jazz hop beat, 72 BPM, key of Bb major. Crunchy vinyl texture. Upright bass walking. Brushed snare. Warm trumpet melody (muted, far away). Piano comping. Themes of slow weekend mornings with coffee and daydreaming about the universe. Cozy and wonderstruck simultaneously.", tags: ["Jazz Hop","Coffee","Trumpet"] },
-    { title: "Drift & Dreaming", prompt: "Ambient drift piece, 52 BPM, no fixed key — atonal ambient. Long, evolving synth textures. Distant melodic fragments that appear and disappear. Binaural-friendly stereo design. Themes of the hypnagogic state between wakefulness and sleep. Designed for deep focus or sleep. No percussion. Pure sonic weightlessness.", tags: ["Ambient","Sleep","Hypnagogic"] },
-    { title: "Weekend Mood", prompt: "Boom bap lo-fi beat, 90 BPM, key of D major. Classic SP-404-style drum sampling aesthetic (original drums processed to sound sampled). Soulful piano loop (original). Vinyl crackle. Warm bass line. Themes of having absolutely nowhere to be and loving it. Relaxed, confident, soulful groove.", tags: ["Boom Bap","Soulful","SP-404"] },
-    { title: "Pixel Garden", prompt: "Chiptune lo-fi hybrid, 100 BPM, key of C major. 8-bit synthesizer melody (Game Boy-era timbre). Lo-fi drum kit underneath. Warm bass countering the digital melody. Themes of childhood video games, Saturday mornings, and the nostalgia of pixel art worlds. Playful, warm, and surprisingly emotional.", tags: ["Chiptune","8-bit","Nostalgic"] }
-  ]
-};
+function generateOne(){
+  const genre=genreSelect.value;
+  const p=createPrompt(genre);
 
-// ═══════════════════════════════════
-// RENDER GRIDS
-// ═══════════════════════════════════
-function buildGrid(genre, containerId) {
-  const container = document.getElementById(containerId);
-  data[genre].forEach((p, i) => {
-    const card = document.createElement('div');
-    card.className = 'prompt-card';
-    card.innerHTML = `
-      <button class="copy-btn" onclick="copyPrompt(this, \`${p.prompt.replace(/`/g, '\\`')}\`)">COPY</button>
-      <div class="card-num">[${String(i+1).padStart(2,'0')}]</div>
-      <div class="card-title">${p.title.toUpperCase()}</div>
-      <div class="card-prompt">${p.prompt}</div>
-      <div class="card-tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
-    `;
-    container.appendChild(card);
-  });
+  const card=document.createElement("div");
+  card.className="card";
+  card.innerHTML=`<div class="title">NEW</div><div class="prompt">${p}</div>`;
+  card.onclick=()=>navigator.clipboard.writeText(p);
+  grid.prepend(card);
 }
 
-Object.keys(data).forEach(genre => buildGrid(genre, `grid-${genre}`));
-
-// ═══════════════════════════════════
-// COPY
-// ═══════════════════════════════════
-function copyPrompt(btn, text) {
-  navigator.clipboard.writeText(text).then(() => {
-    btn.textContent = 'COPIED';
-    btn.classList.add('copied');
-    showToast();
-    setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 2000);
-  });
-}
-
-const toast = document.getElementById('toast');
-function showToast() {
-  toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2500);
-}
-
-// ═══════════════════════════════════
-// SCROLL NAV
-// ═══════════════════════════════════
-function scrollTo(id) {
-  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
-  document.querySelectorAll('.gnav-btn').forEach(b => b.classList.remove('active'));
-  event.target.classList.add('active');
-}
-
-// Active nav on scroll
-const sections = ['worship','rock','pop','asian','jazz','cinematic','afrobeats','lofi'];
-const navBtns = document.querySelectorAll('.gnav-btn');
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const idx = sections.indexOf(entry.target.id);
-      if (idx > -1) {
-        navBtns.forEach(b => b.classList.remove('active'));
-        navBtns[idx].classList.add('active');
-      }
-    }
-  });
-}, { threshold: 0.3 });
-sections.forEach(id => { const el = document.getElementById(id); if(el) observer.observe(el); });
+// auto load first batch
+renderBulk();
 </script>
+
 </body>
 </html>
